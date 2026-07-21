@@ -8,9 +8,10 @@ import Pricing from "./component/pages/Pricing";
 import AboutUs from "./component/pages/AboutUs";
 import Team from "./component/pages/Team";
 import Careers from "./component/pages/Careers";
-import CareerDetails from "./component/pages/CoreFeatures";
+import CareerDetails from "./component/pages/CareerDetails";
 import ContactsUs from "./component/pages/ContactsUs";
 import CoreFeatures from "./component/pages/CoreFeatures";
+import AdminDashboard from "./component/pages/AdminDashboard";
 import ResetPassword from "./component/pages/ResetPassword";
 import OurProject from "./component/pages/OurProject";
 import ProjectDetails from "./component/pages/ProjectDetails";
@@ -24,11 +25,10 @@ import Blog from "./component/pages/Blog";
 import SingleBlog from "./component/pages/SingleBlog";
 import ColorMode from "./component/ColorMode";
 import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
-
-import { useState } from "react";
+import { useStore } from "./Stores/color.store";
 
 function App() {
-  const [darkMode, setDarkMode] = useState(true);
+  const { darkMode, applyDarkMode } = useStore();
 
   // create theme
   const theme = createTheme({
@@ -50,7 +50,7 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <ColorMode toggleTheme={setDarkMode} darkMode={darkMode} />
+        <ColorMode toggleTheme={applyDarkMode} darkMode={darkMode} />
 
         <Routes>
           <Route path="/" element={<Home />} />
@@ -73,6 +73,7 @@ function App() {
           <Route path="/error" element={<Error />} />
           <Route path="/blogs" element={<Blog />} />
           <Route path="/blog" element={<SingleBlog />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>

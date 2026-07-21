@@ -8,14 +8,50 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import { useStore } from "../../Stores/color.store";
+import api from "../../utils/api";
 
 function ContactsUs() {
   const { darkMode, color } = useStore();
-  const [age, setAge] = useState("");
+  const [topic, setTopic] = useState("General Inquiry");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [statusMsg, setStatusMsg] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const handleChange = (event) => {
-    setAge(event.target.value);
+  const handleTopicChange = (event) => {
+    setTopic(event.target.value);
   };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatusMsg("");
+
+    if (!name || !email || !message) {
+      setStatusMsg("Please fill in all fields.");
+      setIsSuccess(false);
+      return;
+    }
+
+    try {
+      await api.post("/contacts", {
+        topic,
+        name,
+        email,
+        message,
+      });
+
+      setIsSuccess(true);
+      setStatusMsg("Thank you! Your message has been sent successfully.");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (error) {
+      setIsSuccess(false);
+      setStatusMsg("Failed to send message. Please try again later.");
+    }
+  };
+
   return (
     <div>
       <Navbar />
@@ -30,6 +66,16 @@ function ContactsUs() {
         </p>
 
         <div className="mt-10">
+          {statusMsg && (
+            <div
+              className={`mb-6 p-4 rounded-lg text-sm font-semibold text-center ${
+                isSuccess ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+              }`}
+            >
+              {statusMsg}
+            </div>
+          )}
+
           <div>
             <label className="block mb-2 font-semibold text-[21px] text-gray-700 mt-5">
               This question is about:
@@ -38,31 +84,34 @@ function ContactsUs() {
               Choose a topic, so we know who to send your request to:
             </p>
             <FormControl sx={{ m: 0, minWidth: 756 }}>
-              <InputLabel id="demo-simple-select-helper-label">Age</InputLabel>
+              <InputLabel id="topic-select-label">Topic</InputLabel>
               <Select
-                labelId="demo-simple-select-helper-label"
-                id="demo-simple-select-helper"
-                value={age}
-                label="Age"
-                onChange={handleChange}
+                labelId="topic-select-label"
+                id="topic-select"
+                value={topic}
+                label="Topic"
+                onChange={handleTopicChange}
               >
-                <MenuItem value="">
-                  <em>None</em>
-                </MenuItem>
-                <MenuItem value={10}>Ten</MenuItem>
-                <MenuItem value={20}>Twenty</MenuItem>
-                <MenuItem value={30}>Thirty</MenuItem>
+                <MenuItem value="General Inquiry">General Inquiry</MenuItem>
+                <MenuItem value="Technical Support">Technical Support</MenuItem>
+                <MenuItem value="Sales/Pricing">Sales/Pricing</MenuItem>
+                <MenuItem value="Other">Other</MenuItem>
               </Select>
-              {/* <FormHelperText>With label + helper text</FormHelperText> */}
             </FormControl>
           </div>
 
-          <div className="mt-3 w-full">
+          <form onSubmit={handleSubmit} className="mt-3 w-full">
             <label className="block mb-2 font-semibold text-[21px] text-gray-700 mt-5">
               Your Name:
             </label>
             <p className="text-[18px] my-3">Please enter your real name:</p>
-            <TextField fullWidth label="Your Name*" id="fullWidth" />
+            <TextField
+              fullWidth
+              label="Your Name*"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              id="fullWidth-name"
+            />
 
             <label className="block mb-2 font-semibold text-[21px] text-gray-700 mt-5">
               Your Email Address:
@@ -70,7 +119,13 @@ function ContactsUs() {
             <p className="text-[18px] my-3">
               Please carefully check your email address for accuracy
             </p>
-            <TextField fullWidth label=" Email Address*" id="fullWidth" />
+            <TextField
+              fullWidth
+              label="Email Address*"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              id="fullWidth-email"
+            />
 
             <label className="block mb-2 font-semibold text-[21px] text-gray-700 mt-5">
               Explain your question in details:
@@ -85,12 +140,18 @@ function ContactsUs() {
               placeholder="I have a problem with..."
               variant="outlined"
               fullWidth
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
             />
-          </div>
 
-          <button style={{background:color}}  className=" duration-300 mt-10 text-white px-10 py-3 text-[18px] font-semibold rounded">
-            Submit Request
-          </button>
+            <button
+              type="submit"
+              style={{ background: color }}
+              className="duration-300 mt-10 text-white px-10 py-3 text-[18px] font-semibold rounded hover:brightness-110"
+            >
+              Submit Request
+            </button>
+          </form>
           <p className="mt-10 text-[16px] text-gray-600">
             We are committed to your privacy. Martex uses the information you
             provide us to contact you about our relevant content, products, and

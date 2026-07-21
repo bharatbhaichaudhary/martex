@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 export const useStore = create((set) => ({
   color: "green", 
-  darkMode: false,
+  darkMode: true,
 
   setColor: (newColor) => set(() => ({ color: newColor })),
   resetColor: () => set(() => ({ color: "#1976d2" })), 

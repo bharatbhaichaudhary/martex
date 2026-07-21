@@ -3,12 +3,14 @@ import { motion } from "framer-motion";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../../../Stores/color.store";
+import { useAuthStore } from "../../../Stores/authStore";
 
 import { useEffect, useState } from "react";
 import MartexPopup from "./component/MartexPopUp";
 
 function About() {
   const { darkMode, color } = useStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
   const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
@@ -39,7 +41,7 @@ function About() {
         }`}
       >
         <div className="w-[87%] relative mx-auto flex justify-between items-center py-[10px]">
-          <div className="flex items-center w-[29%]">
+          <div className="flex items-center flex-shrink-0">
             {isScrolled ? (
               <img
                 className="w-33  "
@@ -54,7 +56,7 @@ function About() {
               />
             )}
           </div>
-          <div className="flex w-[52%] gap-10 text-[19px] font-medium">
+          <div className="flex items-center gap-8 text-[19px] font-medium flex-grow justify-center px-6">
             <div>
               <div className="group ">
                 <Link className="flex gap-1 items-center" to="/about">About <IoMdArrowDropdown/></Link>
@@ -124,23 +126,47 @@ function About() {
               </div>
             </div>
             <Link to="/pricing">Pricing</Link>
-            <Link to="#/">FAQs</Link>
+            <Link to="/faq">FAQs</Link>
+            {isAuthenticated && user?.role === "admin" && (
+              <Link to="/admin" className={`${isScrolled ? "text-purple-600 border-purple-600" : "text-purple-200 border-purple-200"} hover:text-white font-bold border-b-2 transition-colors`}>
+                Dashboard
+              </Link>
+            )}
           </div>
-          <div>
-            <button
-              className="mr-5 px-[10px] py-[5px] border-none text-[20px] font-medium"
-              onClick={LogNavLink}
-            >
-              Sing in
-            </button>
-            <button
-              // className=""
-              className={`py-[5px] px-5 text-white text-[18px] rounded-[6px] `}
-              style={{ backgroundColor: color }}
-              onClick={singInNavLink}
-            >
-              Sing Up
-            </button>
+          <div className="flex items-center flex-shrink-0">
+            {isAuthenticated ? (
+              <>
+                <span className={`text-[16px] font-semibold mr-4 ${isScrolled ? "text-gray-700" : "text-white"}`}>
+                  Hello, {user.name}
+                </span>
+                <button
+                  style={{ backgroundColor: color }}
+                  className="py-[5px] px-5 text-white text-[18px] rounded-[6px]"
+                  onClick={() => {
+                    logout();
+                    navigate("/login");
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="mr-5 px-[10px] py-[5px] border-none text-[20px] font-medium"
+                  onClick={LogNavLink}
+                >
+                  Sing in
+                </button>
+                <button
+                  className={`py-[5px] px-5 text-white text-[18px] rounded-[6px]`}
+                  style={{ backgroundColor: color }}
+                  onClick={singInNavLink}
+                >
+                  Sing Up
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>

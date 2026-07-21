@@ -1,12 +1,31 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "../Navbar";
 import PageFooter from "../PageFooter";
 import { motion } from "framer-motion";
 import SubscribePopup from "../SubscribePopup";
 import { useStore } from "../../Stores/color.store";
+import { useNavigate } from "react-router-dom";
+import api from "../../utils/api";
 
 function Careers() {
   const { darkMode, color } = useStore();
+  const navigate = useNavigate();
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const res = await api.get("/jobs");
+        setJobs(res.data);
+      } catch (error) {
+        console.error("Error fetching jobs: ", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchJobs();
+  }, []);
   return (
     <div>
       <Navbar />
@@ -325,77 +344,29 @@ function Careers() {
         </div>
 
         <div className="flex gap-5 flex-wrap mt-20">
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              sales
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Senior Account Executive
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
-              New York, NY / Full time
-            </span>
-          </div>
-
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              engineering
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Software Engineer, Security
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
-              Vancouver, British Columbia, Caneda / Remote
-            </span>
-          </div>
-
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              engineering
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Senior Backend Engineer
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
-              New York, NY / Full time
-            </span>
-          </div>
-
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              engineering
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Engineering Tech Lend
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
-              Vancouver, British Columbia, Caneda / Remote
-            </span>
-          </div>
-
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              sales
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Mid-Market Account Executive
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
-              New York, NY / Full time
-            </span>
-          </div>
-
-          <div className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)]  transition duration-600">
-            <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
-              engineering
-            </span>
-            <h3 className="text-2xl text-gray-600 font-bold my-3">
-              Product Marketing manager
-            </h3>
-            <span className="text-[18px] text-gray-500 hover:text-gray-800 ">
-              Vancouver, British Columbia, Caneda / Remote
-            </span>
-          </div>
+          {loading ? (
+            <p className="text-gray-500 text-[20px] text-center w-full">Loading open roles...</p>
+          ) : jobs.length === 0 ? (
+            <p className="text-gray-500 text-[20px] text-center w-full">No open roles at the moment. Please check back later.</p>
+          ) : (
+            jobs.map((job) => (
+              <div
+                key={job._id}
+                onClick={() => navigate(`/career-details?id=${job._id}`)}
+                className="bg-gray-100 w-[49%] px-8 py-6 rounded-2xl hover:shadow-[0_0_15px_2px_rgba(0,0,0,0.1)] transition duration-600 cursor-pointer"
+              >
+                <span className="text-[18px] text-gray-500 font-medium uppercase hover:text-gray-800 transition duration-600">
+                  {job.category}
+                </span>
+                <h3 className="text-2xl text-gray-600 font-bold my-3">
+                  {job.title}
+                </h3>
+                <span className="text-[18px] text-gray-500 hover:text-gray-800 transition duration-600">
+                  {job.location}
+                </span>
+              </div>
+            ))
+          )}
         </div>
         <div className="h-120 text-white flex relative mt-20 items-center border rounded-2xl px-20 bg-[#7C4DFF]">
           <div className="w-130">

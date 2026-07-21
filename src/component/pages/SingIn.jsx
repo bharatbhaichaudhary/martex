@@ -1,17 +1,42 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../Stores/authStore";
 
 function SingIn() {
   const navigate = useNavigate();
+  const { register, isLoading, error: authError, clearError } = useAuthStore();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [validationError, setValidationError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: form validation + API call
-    navigate("/dashboard"); // redirect after signup
+    setValidationError("");
+    clearError();
+
+    if (!name || !email || !password) {
+      setValidationError("All fields are required.");
+      return;
+    }
+    if (password.length < 6) {
+      setValidationError("Password must be at least 6 characters long.");
+      return;
+    }
+
+    const result = await register(name, email, password);
+    if (result.success) {
+      if (result.user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
+    }
   };
+
   return (
-    <div className=" flex items-center justify-center bg-gray-100 p-4">
+    <div className=" flex items-center justify-center bg-gray-100 p-4 min-h-screen">
       <div className="w-[83%] bg-white rounded-2xl shadow-lg grid md:grid-cols-2 overflow-hidden">
         {/* Left Side - Form */}
         <div className="py-15 px-15 flex flex-col justify-center">
@@ -32,6 +57,12 @@ function SingIn() {
             <hr className="flex-grow border-gray-300" />
           </div>
 
+          {(validationError || authError) && (
+            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm font-medium">
+              {validationError || authError}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
@@ -40,7 +71,9 @@ function SingIn() {
               <input
                 type="text"
                 placeholder="John Doe"
-                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE]"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE] text-black"
               />
             </div>
 
@@ -51,7 +84,9 @@ function SingIn() {
               <input
                 type="email"
                 placeholder="example@example.com"
-                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE]"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE] text-black"
               />
             </div>
 
@@ -61,8 +96,10 @@ function SingIn() {
               </label>
               <input
                 type="password"
-                placeholder="min 8 characters"
-               className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE]"
+                placeholder="min 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE] text-black"
               />
             </div>
 
@@ -76,9 +113,10 @@ function SingIn() {
 
             <button
               type="submit"
-              className="w-full py-4 bg-green-500 text-white rounded-lg hover:bg-green-600 font-semibold"
+              disabled={isLoading}
+              className="w-full py-4 bg-green-500 text-white rounded-lg hover:bg-green-600 font-semibold disabled:bg-green-300"
             >
-              Create Account
+              {isLoading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 

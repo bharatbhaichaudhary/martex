@@ -1,17 +1,37 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../Stores/authStore";
 
-function SingIn() {
+function SingUp() {
   const navigate = useNavigate();
+  const { login, isLoading, error: authError, clearError } = useAuthStore();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [validationError, setValidationError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: form validation + API call
-    navigate("/dashboard"); // redirect after signup
+    setValidationError("");
+    clearError();
+
+    if (!email || !password) {
+      setValidationError("Please enter email and password.");
+      return;
+    }
+
+    const result = await login(email, password);
+    if (result.success) {
+      if (result.user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
+    }
   };
+
   return (
-    <div className=" flex items-center justify-center bg-gray-100 p-4">
+    <div className=" flex items-center justify-center bg-gray-100 p-4 min-h-screen">
       <div className="w-[83%] bg-white rounded-2xl shadow-lg grid md:grid-cols-2 overflow-hidden">
         {/* Left Side - Form */}
         <div className="bg-[url(https://media.gettyimages.com/id/1497285758/vector/abstract-dark-blue-blurred-defocused-gradient-background.jpg?s=612x612&w=0&k=20&c=plb7TnTUcvdHj0LV3IS19dSR8nynG7GtvPamXxjcKzk=)] bg-cover bg-center text-white px-8 py-15 relative">
@@ -22,13 +42,11 @@ function SingIn() {
             <h2 className="text-[50px] font-bold mb-4 leading-snug">
               <span className="block">Welcome</span>
               <span>back to Martex</span>
-             
-          </h2>
-           <p className="text-gray-300 text-center text-[21px] mt-6">
-            Integer congue sagittis et velna augue egestas magna suscipit purus
-            aliquam
-          </p>
-           
+            </h2>
+            <p className="text-gray-300 text-center text-[21px] mt-6">
+              Integer congue sagittis et velna augue egestas magna suscipit purus
+              aliquam
+            </p>
           </div>
           <p className="absolute bottom-15 left-18 text-[17px] text-white">
             © 2025 Martex. All Rights Reserved
@@ -43,20 +61,24 @@ function SingIn() {
               alt="google"
               className="w-5 mr-2"
             />
-            Sign Up with Google
+            Sign In with Google
           </button>
 
           <div className="flex items-center mb-6">
             <hr className="flex-grow border-gray-300" />
             <span className="px-2 text-gray-500 text-sm">
-              Or, sign up with your email
+              Or, log in with your email
             </span>
             <hr className="flex-grow border-gray-300" />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-           
+          {(validationError || authError) && (
+            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm font-medium">
+              {validationError || authError}
+            </div>
+          )}
 
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Email address
@@ -64,7 +86,9 @@ function SingIn() {
               <input
                 type="email"
                 placeholder="example@example.com"
-                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE]"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE] text-black"
               />
             </div>
 
@@ -74,18 +98,21 @@ function SingIn() {
               </label>
               <input
                 type="password"
-                placeholder="min 8 characters"
-               className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE]"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full bg-[#ECEFF1] rounded-lg px-3 py-4 font-normal text-[20px] outline-none focus:ring-1 focus:ring-[#3D5AFE] text-black"
               />
             </div>
 
-            <button className="text-green-500 my-4">Forgot your password?</button>
+            <button type="button" className="text-green-500 my-4 block">Forgot your password?</button>
 
             <button
               type="submit"
-              className="w-full py-4 bg-green-500 text-white rounded-lg hover:bg-green-600 font-semibold"
+              disabled={isLoading}
+              className="w-full py-4 bg-green-500 text-white rounded-lg hover:bg-green-600 font-semibold disabled:bg-green-300"
             >
-              Create Account
+              {isLoading ? "Logging in..." : "Log In"}
             </button>
           </form>
 
@@ -104,4 +131,4 @@ function SingIn() {
   );
 }
 
-export default SingIn;
+export default SingUp;
